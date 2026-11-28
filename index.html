@@ -401,6 +401,7 @@ body.hide-pc #ePC{display:none}
     <button class="mb" onclick="prevTrack()" aria-label="Piste précédente"><i class="fa-solid fa-backward-step"></i></button>
     <button class="mb main" onclick="toggleMusic()" aria-label="Lecture / pause"><i class="fa-solid fa-play" id="mpI"></i></button>
     <button class="mb" onclick="nextTrack()" aria-label="Piste suivante"><i class="fa-solid fa-forward-step"></i></button>
+    <button class="mb" id="shufBtn" onclick="toggleShuffle()" aria-label="Lecture aléatoire" aria-pressed="false" title="Lecture aléatoire"><i class="fa-solid fa-shuffle"></i></button>
     <button class="mb" id="loopBtn" onclick="toggleLoop()" aria-label="Répéter la piste" aria-pressed="false" title="Répéter la piste"><i class="fa-solid fa-repeat"></i></button>
     <div class="vol" id="volWrap">
       <button class="mb" id="volBtn" onclick="toggleVolPanel(event)" aria-label="Régler le volume" aria-expanded="false"><i class="fa-solid fa-volume-high" id="volI"></i></button>
@@ -477,6 +478,23 @@ function toggleLoop(){
   loopOne=!loopOne;
   try{localStorage.setItem('leerLoop',loopOne?'1':'0')}catch(e){}
   syncLoop();
+
+/* ALEATOIRE */
+function syncShuffle(){
+  var b=document.getElementById('shufBtn');
+  if(!b)return;
+  b.classList.toggle('act',shuffleOn);
+  b.setAttribute('aria-pressed',String(shuffleOn));
+  b.title=shuffleOn?'Lecture aléatoire : activée':'Lecture aléatoire : désactivée';
+}
+function toggleShuffle(){
+  if(typeof curPl!=='undefined'&&window.__PL&&window.__PL[curPl]&&window.__PL[curPl].type==='spotify')return;
+  shuffleOn=!shuffleOn;
+  try{localStorage.setItem('leerShuffle',shuffleOn?'1':'0')}catch(e){}
+  try{if(player&&player.setShuffle)player.setShuffle(shuffleOn)}catch(e){}
+  syncShuffle();
+}
+syncShuffle();
 }
 syncLoop();
 
@@ -858,9 +876,7 @@ var pc=document.querySelector('.pc');if(pc){pc.addEventListener('mousemove',func
   var bLoop=mkBtn(-.75,-1.55,.42,.28,function(){if(PLAYLISTS[curPl].type==='spotify')return;toggleLoop()},tLoop);
   var bShuf=mkBtn(6.15,-.05,.5,.3,function(){
     if(PLAYLISTS[curPl].type==='spotify')return;
-    shuffleOn=!shuffleOn;
-    try{localStorage.setItem('leerShuffle',shuffleOn?'1':'0')}catch(e){}
-    try{if(player&&player.setShuffle)player.setShuffle(shuffleOn)}catch(e){}
+    toggleShuffle();
   },tShuf);
 
   /* barres de volume 3D (cliquables) */
