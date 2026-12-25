@@ -4721,5 +4721,36 @@ onSas(function(){size(true);open=true;fc=0},120);
 requestAnimationFrame(loop);
 })();
 </script>
+<!-- ===== LEER : ICÔNE DE L'ONGLET = PHOTO DE PROFIL DISCORD EN DIRECT ===== -->
+<script>
+(function(){
+  var av=document.getElementById('dAv');if(!av)return;
+  var cur='',KEY='leerFav';
+  function put(href,type){
+    document.querySelectorAll('link[rel~="icon"]').forEach(function(l){l.remove()});
+    var l=document.createElement('link');l.rel='icon';if(type)l.type=type;l.href=href;document.head.appendChild(l)}
+  /* photo recadrée en rond, comme sur Discord */
+  function show(src){
+    var url=src.indexOf('cdn.discordapp.com/')>-1?src.replace(/\.(gif|webp|jpg)(?=\?|$)/,'.png').replace(/size=\d+/,'size=128'):src;
+    if(!url||url===cur)return;cur=url;
+    var im=new Image();if(url.indexOf('data:')!==0)im.crossOrigin='anonymous';
+    im.onload=function(){
+      if(cur!==url)return;
+      try{
+        var c=document.createElement('canvas');c.width=c.height=64;var x=c.getContext('2d'),s=Math.min(im.naturalWidth,im.naturalHeight);
+        x.imageSmoothingQuality='high';x.beginPath();x.arc(32,32,32,0,6.2832);x.clip();
+        x.drawImage(im,(im.naturalWidth-s)/2,(im.naturalHeight-s)/2,s,s,0,0,64,64);
+        var d=c.toDataURL('image/png');put(d,'image/png');
+        if(url.indexOf('data:')!==0)try{localStorage.setItem(KEY,d)}catch(e){}
+      }catch(e){put(url)}};
+    im.onerror=function(){if(cur!==url)return;cur='';if(url.indexOf('data:')!==0)put(url)};
+    im.src=url}
+  /* au chargement : la dernière photo connue, sinon celle intégrée à la page */
+  var old=null;try{old=localStorage.getItem(KEY)}catch(e){}
+  if(old&&old.indexOf('data:image/png')===0&&av.src.indexOf('data:')===0)put(old,'image/png');else show(av.src);
+  /* la carte profil suit déjà Discord en direct : dès que sa photo change, l'onglet aussi */
+  new MutationObserver(function(){show(av.src)}).observe(av,{attributes:true,attributeFilter:['src']});
+})();
+</script>
 </body>
 </html>
